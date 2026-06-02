@@ -1,14 +1,15 @@
 package com.examle.qr_club.service;
 
 import com.examle.qr_club.models.Participant;
+import org.springframework.data.domain.Page;
 
-import java.util.List;
+import java.util.Optional;
 
 public interface ParticipantsService {
 
-    Participant getParticipantById(Long ID);
+    Optional<Participant> getParticipantById(Long ID);
     Participant save(Participant participant);
-    List<Participant> findAll();
+    Page<Participant> findAll(int page, int size);
     Participant update(Participant participant);
     void deleteById(Long id);
 }

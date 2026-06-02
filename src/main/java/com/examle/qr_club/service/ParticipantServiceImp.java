@@ -6,10 +6,13 @@ import com.examle.qr_club.repository.ParticipantRepository;
 import com.examle.qr_club.repository.QrCodeRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -21,7 +24,7 @@ public class ParticipantServiceImp implements ParticipantsService {
     private final QrCodeRepository qrCodeRepository;
 
     @Override
-    public Participant getParticipantById(Long ID) {
+    public Optional<Participant> getParticipantById(Long ID) {
         return participantRepository.getParticipantById(ID);
     }
 
@@ -45,8 +48,9 @@ public class ParticipantServiceImp implements ParticipantsService {
     }
 
     @Override
-    public List<Participant> findAll() {
-        return participantRepository.findAll();
+    public Page<Participant> findAll(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return participantRepository.findAll(pageable);
     }
 
     @Override

@@ -9,9 +9,12 @@ import com.examle.qr_club.repository.QrCodeRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -23,34 +26,31 @@ public class QrCodeServiceImp implements QrCodeService {
 
     @Transactional
     @Override
-    public ParticipantDto getQrCodeByUuidWithoutId(UUID qrUuid) {
-        QrCode qrCode = qrCodeRepository.getQrCodeByQrUuid(qrUuid);
+    public Optional<ParticipantDto> getQrCodeByUuidWithoutId(UUID qrUuid) {
+        QrCode qrCode = qrCodeRepository.getQrCodeByQrUuid(qrUuid)
+                .orElseThrow(() -> new QrNotFoundException(
+                        "qrCode not found with uuid " + qrUuid.toString()
+                ));
 
-        if (qrCode == null) {
-            throw new QrNotFoundException(
-                    "qrCode not found with uuid " + qrUuid.toString()
-            );
-        }
-
-        Participant participant = qrCode.getParticipant();
-
-        if  (participant == null) {
-            throw new ParticipantNotFoundException(
-                    "participant not found with uuid " + qrUuid.toString()
-            );
-        }
+        Participant participant = Optional.ofNullable(qrCode.getParticipant())
+                .orElseThrow(
+                        () -> new ParticipantNotFoundException(
+                                "participant  not found with uuid " + qrUuid.toString()
+                        )
+                );
 
         qrCode.setQrUuid(UUID.randomUUID());
 
-        return new ParticipantDto(
+        return Optional.of(new ParticipantDto(
                 participant.getFirstName(),
                 participant.getLastName(),
                 participant.getMiddleName()
-        );
+        ));
     }
 
     @Override
-    public List<QrCode> findAll() {
-        return qrCodeRepository.findAll();
+    public Page<QrCode> findAll(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return qrCodeRepository.findAll(pageable);
     }
 }
