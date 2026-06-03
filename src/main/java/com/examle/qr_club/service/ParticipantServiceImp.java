@@ -1,10 +1,13 @@
 package com.examle.qr_club.service;
 
+import com.examle.qr_club.DTO.ParticipantDto;
+import com.examle.qr_club.exception.ParticipantNotFoundException;
+import com.examle.qr_club.mapper.ParticipantMapper;
 import com.examle.qr_club.models.Participant;
 import com.examle.qr_club.models.QrCode;
 import com.examle.qr_club.repository.ParticipantRepository;
 import com.examle.qr_club.repository.QrCodeRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,7 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Primary
 public class ParticipantServiceImp implements ParticipantsService {
 
@@ -24,13 +27,17 @@ public class ParticipantServiceImp implements ParticipantsService {
     private final QrCodeRepository qrCodeRepository;
 
     @Override
-    public Optional<Participant> getParticipantById(Long ID) {
-        return participantRepository.getParticipantById(ID);
+    public Optional<ParticipantDto> getParticipantById(Long ID) {
+        Participant participant = participantRepository.getParticipantById(ID)
+                .orElseThrow(() -> new ParticipantNotFoundException(
+                        "Participant with id " + ID + " not found"
+                ));
+        return Optional.of(ParticipantMapper.toParticipantDto(participant));
     }
 
     @Transactional
     @Override
-    public Participant save(Participant participant) {
+    public ParticipantDto save(Participant participant) {
 
         Participant savedParticipant = participantRepository.save(participant);
 
@@ -39,7 +46,7 @@ public class ParticipantServiceImp implements ParticipantsService {
         qrCode.setParticipant(savedParticipant);
         qrCodeRepository.save(qrCode);
 
-        return savedParticipant;
+        return ParticipantMapper.toParticipantDto(savedParticipant);
     }
 
     @Transactional
@@ -54,7 +61,14 @@ public class ParticipantServiceImp implements ParticipantsService {
     }
 
     @Override
-    public Participant update(Participant participant) {
-        return participantRepository.save(participant);
+    public ParticipantDto update(Participant participant) {
+        participantRepository.getParticipantById(participant.getId())
+                .orElseThrow(() -> new ParticipantNotFoundException(
+                        "Participant with id " + participant.getId() + " not found"
+                ));
+
+        Participant updateParticipant = participantRepository.save(participant);
+
+        return ParticipantMapper.toParticipantDto(updateParticipant);
     }
 }

@@ -1,13 +1,14 @@
 package com.examle.qr_club.service;
 
-import com.examle.qr_club.DTO.ParticipantDto;
+import com.examle.qr_club.DTO.ParticipantDtoWithoutId;
 import com.examle.qr_club.exception.ParticipantNotFoundException;
 import com.examle.qr_club.exception.QrNotFoundException;
+import com.examle.qr_club.mapper.ParticipantMapper;
 import com.examle.qr_club.models.Participant;
 import com.examle.qr_club.models.QrCode;
 import com.examle.qr_club.repository.QrCodeRepository;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,7 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Primary
 public class QrCodeServiceImp implements QrCodeService {
 
@@ -26,7 +27,7 @@ public class QrCodeServiceImp implements QrCodeService {
 
     @Transactional
     @Override
-    public Optional<ParticipantDto> getQrCodeByUuidWithoutId(UUID qrUuid) {
+    public Optional<ParticipantDtoWithoutId> getQrCodeByUuidWithoutId(UUID qrUuid) {
         QrCode qrCode = qrCodeRepository.getQrCodeByQrUuid(qrUuid)
                 .orElseThrow(() -> new QrNotFoundException(
                         "qrCode not found with uuid " + qrUuid.toString()
@@ -41,11 +42,7 @@ public class QrCodeServiceImp implements QrCodeService {
 
         qrCode.setQrUuid(UUID.randomUUID());
 
-        return Optional.of(new ParticipantDto(
-                participant.getFirstName(),
-                participant.getLastName(),
-                participant.getMiddleName()
-        ));
+        return Optional.of(ParticipantMapper.toParticipantDtoWithoutId(participant));
     }
 
     @Override
