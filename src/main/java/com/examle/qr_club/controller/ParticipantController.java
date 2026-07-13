@@ -4,6 +4,7 @@ import com.examle.qr_club.DTO.ParticipantDto;
 import com.examle.qr_club.mapper.ParticipantMapper;
 import com.examle.qr_club.models.Participant;
 import com.examle.qr_club.service.ParticipantsService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -45,3 +46,15 @@ public class ParticipantController {
         participantsService.deleteById(id);
     }
 }
+
+
+//@Service
+//public class Myservice{
+//    @Transactional
+//    public void test1() {
+//        test2();
+//    }
+//
+//    @Transactional(propagation = Propagation.REQUIRES_NEW)
+//    public void test2() {}
+//}

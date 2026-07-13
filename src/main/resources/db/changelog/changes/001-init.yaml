@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1783964220136-1
+      author: mac (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: qr_code_pkey
+                  name: id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: qr_uuid
+                  type: UUID
+              - column:
+                  name: participant_id
+                  type: BIGINT
+            tableName: qr_code
+  - changeSet:
+      id: 1783964220136-2
+      author: mac (generated)
+      changes:
+        - addUniqueConstraint:
+            columnNames: qr_uuid
+            constraintName: uk75cab8030oxt3bpn409leheha
+            tableName: qr_code
+  - changeSet:
+      id: 1783964220136-3
+      author: mac (generated)
+      changes:
+        - addUniqueConstraint:
+            columnNames: participant_id
+            constraintName: ukluvw9vdgf88uwre7ywqg75asp
+            tableName: qr_code
+  - changeSet:
+      id: 1783964220136-4
+      author: mac (generated)
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: participant_pkey
+                  name: id
+                  type: BIGINT
+              - column:
+                  name: first_name
+                  type: VARCHAR(255)
+              - column:
+                  name: last_name
+                  type: VARCHAR(255)
+              - column:
+                  name: middle_name
+                  type: VARCHAR(255)
+            tableName: participant
+  - changeSet:
+      id: 1783964220136-5
+      author: mac (generated)
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: participant_id
+            baseTableName: qr_code
+            constraintName: fkfcjo4466qve89k2jhjve4ykqd
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: NO ACTION
+            onUpdate: NO ACTION
+            referencedColumnNames: id
+            referencedTableName: participant
+            validate: true
